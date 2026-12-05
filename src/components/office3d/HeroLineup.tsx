@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { AGENTS_PUBLIC } from "@/config/agent-public";
 import { VoxelCharacter, type Pose } from "./VoxelCharacter";
-import { Box } from "./primitives";
+import { Box, FitFov } from "./primitives";
 
 function Rig({ reduced }: { reduced: boolean }) {
   const { camera, pointer } = useThree();
@@ -61,10 +61,11 @@ export default function HeroLineup({ reduced, mobile, paused, statuses }: { redu
       shadows={!mobile}
       dpr={mobile ? [1, 1.25] : [1, 1.75]}
       frameloop={paused ? "never" : "always"}
-      camera={{ position: [0, 2.1, 7.6], fov: mobile ? 52 : 38 }}
+      camera={{ position: [0, 2.1, 7.6], fov: 38 }}
       gl={{ antialias: true, alpha: true }}
       aria-label="Enam karakter pekerja AI dalam 3D"
     >
+      <FitFov baseFov={38} refAspect={2.1} maxFov={70} />
       <ambientLight intensity={0.5} />
       <hemisphereLight args={["#ffffff", "#111111", 0.5]} />
       <directionalLight position={[4, 8, 6]} intensity={2.2} castShadow={!mobile} shadow-mapSize={[1024, 1024]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} />

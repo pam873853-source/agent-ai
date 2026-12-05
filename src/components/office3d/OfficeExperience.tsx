@@ -30,7 +30,7 @@ function SceneLoading() {
 
 const STATUS_TEXT: Record<string, string> = { IDLE: "Siap menerima tugas", THINKING: "Sedang berpikir", WORKING: "Sedang bekerja", ERROR: "Terjadi error pada task terakhir" };
 
-export function OfficeExperience({ agents, height = "h-[560px] md:h-[640px]", compact, chatBase = "/workspace?agent=" }: { agents: PublicAgent[]; height?: string; compact?: boolean; chatBase?: string }) {
+export function OfficeExperience({ agents, height = "h-[460px] sm:h-[560px] md:h-[640px]", compact, chatBase = "/workspace?agent=" }: { agents: PublicAgent[]; height?: string; compact?: boolean; chatBase?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, "300px");
   const [mounted, setMounted] = useState(false);
@@ -55,7 +55,7 @@ export function OfficeExperience({ agents, height = "h-[560px] md:h-[640px]", co
       )}
       {!mounted && <SceneLoading />}
 
-      <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-[11px] text-muted backdrop-blur">
+      <div className="pointer-events-none absolute left-4 top-4 z-[2] flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-[11px] text-muted backdrop-blur">
         <MousePointerClick className="h-3.5 w-3.5" />
         {mobile ? "Ketuk karakter · geser untuk memutar" : "Klik karakter · seret untuk memutar · scroll untuk zoom"}
       </div>

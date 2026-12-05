@@ -11,7 +11,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Three.js + React Three Fibe
 | Area | Yang benar-benar berjalan |
 |---|---|
 | Landing | Hero dengan lineup voxel 3D, **Interactive 3D Office** (6 karakter, meja/monitor/kursi, animasi idle/typing/thinking/talking/walking/success/error, label aktivitas live, klik → zoom kamera + panel info + "Chat With Agent"), Features, How It Works, CTA, Footer. Animasi scroll dua arah, menghormati `prefers-reduced-motion`. |
-| Auth | Register, login, logout (termasuk semua perangkat), forgot/reset password (token hash, kedaluwarsa 1 jam), ganti password, profil. Argon2id, sesi di database + cookie HttpOnly/SameSite, CSRF (Origin check), rate limit. |
+| Auth | Register, login, logout (termasuk semua perangkat), forgot/reset password (token hash, kedaluwarsa 30 menit), ganti password, profil. Argon2id, sesi di database + cookie HttpOnly/SameSite, CSRF (Origin check), rate limit. |
 | Admin | Bootstrap dari env, **wajib ganti password saat login pertama**, RBAC `ADMIN`. Overview, Manage Agents, API Configuration, User Management, Logs, System Settings. |
 | Agent | Konfigurasi per agent di database: provider, model, API key (AES-256-GCM, tidak pernah dikirim ke browser), temperature, max tokens, system prompt, timeout, fallback provider/model, status koneksi, **Test Connection** yang memanggil provider sungguhan. |
 | Orchestrator | Auto Agent Mode (router), pipeline Kelly → Misel → Raka/Bima → Dimas → Liana → Dimas (loop QA dapat diatur), antrean tugas, status real-time, retry, log tugas, pencatatan token & latensi. |
@@ -43,9 +43,9 @@ agent-ai/
 └─ .env.example
 ```
 
-## Skema database (15 tabel)
+## Skema database (17 tabel)
 
-`users`, `sessions`, `password_reset_tokens`, `agents`, `agent_configs`, `conversations`, `messages`, `agent_tasks`, `task_logs`, `projects`, `project_files`, `uploaded_files`, `notifications`, `system_settings`, `admin_logs`, `api_usage`, `rate_limits`. Definisi lengkap: `src/lib/schema.ts`, SQL: `drizzle/0000_init.sql`.
+`users`, `sessions`, `password_resets`, `agents`, `agent_configs`, `conversations`, `messages`, `agent_tasks`, `task_logs`, `projects`, `project_files`, `uploaded_files`, `notifications`, `system_settings`, `admin_logs`, `api_usage`, `rate_limits`. Definisi lengkap: `src/lib/schema.ts`, SQL: `drizzle/0000_init.sql`.
 
 ## Menjalankan secara lokal
 

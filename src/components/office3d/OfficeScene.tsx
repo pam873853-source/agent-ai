@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { AGENTS_PUBLIC, AGENT_PUBLIC_BY_ID } from "@/config/agent-public";
 import type { AgentId } from "@/config/agents";
 import { VoxelCharacter, type Pose } from "./VoxelCharacter";
 import { Workstation, type Activity } from "./Workstation";
-import { Box, damp } from "./primitives";
+import { Box, damp, FitFov } from "./primitives";
 
 export type LiveAgent = { id: string; status: string; activity: string; enabled: boolean };
 
@@ -49,10 +49,10 @@ function labelFor(a: LiveAgent | undefined, fallbackActivity: string) {
 
 /** Satu agent: workstation + karakter + label aktivitas + logika jalan-jalan saat idle. */
 function AgentActor({
-  id, live, selected, hovered, onSelect, onHover, walkTo, onWalkDone, reduced, showLabel,
+  id, live, selected, onSelect, onHover, walkTo, onWalkDone, reduced, anchorRef,
 }: {
-  id: AgentId; live?: LiveAgent; selected: boolean; hovered: boolean; onSelect: (id: AgentId) => void; onHover: (id: AgentId | null) => void;
-  walkTo: number | null; onWalkDone: () => void; reduced: boolean; showLabel: boolean;
+  id: AgentId; live?: LiveAgent; selected: boolean; onSelect: (id: AgentId) => void; onHover: (id: AgentId | null) => void;
+  walkTo: number | null; onWalkDone: () => void; reduced: boolean; anchorRef: (o: THREE.Object3D | null) => void;
 }) {
   const meta = AGENT_PUBLIC_BY_ID[id];
   const [sx, sz] = STATIONS[id];
@@ -161,9 +161,6 @@ function AgentActor({
   else if (status === "ERROR") pose = "error";
   else if (success) pose = "success";
 
-  const label = labelFor(live, meta.activity);
-  const tone = status === "ERROR" ? "bg-red-300" : status === "WORKING" ? "bg-white" : status === "THINKING" ? "bg-neutral-300" : "bg-neutral-600";
-
   return (
     <group>
       <group position={[sx, 0, sz]} rotation={[0, SEAT_ROT, 0]}>
@@ -181,18 +178,7 @@ function AgentActor({
         onPointerOut={() => onHover(null)}
       >
         <VoxelCharacter look={meta.look} pose={pose} seated={phase === "seat"} hood={id === "raka"} reduced={reduced} seed={AGENTS_PUBLIC.findIndex((a) => a.id === id)} />
-        {showLabel && (
-          <Html position={[0, phase === "seat" ? 2.05 : 2.3, 0]} center distanceFactor={11} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-            <div
-              className={`whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide shadow-lg transition-colors ${
-                selected || hovered ? "border-white/60 bg-white text-black" : "border-white/15 bg-black/75 text-white backdrop-blur"
-              }`}
-            >
-              <span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${selected || hovered ? "bg-black" : tone} ${status !== "IDLE" ? "pulse-dot" : ""}`} />
-              {meta.name} — {label}
-            </div>
-          </Html>
-        )}
+        <object3D ref={anchorRef} position={[0, phase === "seat" ? 2.05 : 2.3, 0]} />
       </group>
     </group>
   );
@@ -294,6 +280,34 @@ function CameraRig({ focus, controls }: { focus: AgentId | null; controls: React
   return null;
 }
 
+/**
+ * Memproyeksikan posisi 3D anchor setiap karakter ke koordinat layar dan
+ * menggerakkan label DOM (overlay) langsung via style — tanpa re-render React.
+ */
+function LabelProjector({ anchors, els }: { anchors: React.RefObject<Partial<Record<AgentId, THREE.Object3D | null>>>; els: React.RefObject<Partial<Record<AgentId, HTMLDivElement | null>>> }) {
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const t = Math.tan((cam.fov * Math.PI) / 360);
+    for (const a of AGENTS_PUBLIC) {
+      const o = anchors.current?.[a.id];
+      const el = els.current?.[a.id];
+      if (!o || !el) continue;
+      o.getWorldPosition(v);
+      const dist = cam.position.distanceTo(v);
+      v.project(cam);
+      if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) { el.style.opacity = "0"; continue; }
+      const x = ((v.x + 1) / 2) * size.width;
+      const y = ((1 - v.y) / 2) * size.height;
+      const sc = Math.min(1.25, Math.max(0.72, 4 / (dist * t)));
+      el.style.opacity = "1";
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+      el.style.zIndex = String(1000 - Math.round(dist * 10));
+    }
+  });
+  return null;
+}
+
 /** Membatasi FPS (mis. 30 fps di mobile) memakai frameloop="demand". */
 function FrameLimiter({ fps }: { fps: number }) {
   const { invalidate } = useThree();
@@ -350,8 +364,12 @@ export default function OfficeScene({ agents, selected, onSelect, mobile, reduce
   }, [hovered]);
 
   const frameloop = paused ? "never" : mobile || reduced ? "demand" : "always";
+  const anchors = useRef<Partial<Record<AgentId, THREE.Object3D | null>>>({});
+  const labelEls = useRef<Partial<Record<AgentId, HTMLDivElement | null>>>({});
+  const anchorFns = useMemo(() => Object.fromEntries(AGENTS_PUBLIC.map((a) => [a.id, (o: THREE.Object3D | null) => { anchors.current[a.id] = o; }])) as Record<AgentId, (o: THREE.Object3D | null) => void>, []);
 
   return (
+    <div className="relative h-full w-full">
     <Canvas
       shadows={!mobile}
       dpr={mobile ? [1, 1.25] : [1, 1.75]}
@@ -362,6 +380,7 @@ export default function OfficeScene({ agents, selected, onSelect, mobile, reduce
       aria-label="Kantor virtual 3D enam pekerja AI"
     >
       {frameloop === "demand" && !paused && <FrameLimiter fps={reduced ? 12 : 30} />}
+      <FitFov baseFov={compact ? 40 : 36} refAspect={1.25} maxFov={66} />
       <color attach="background" args={["#0a0a0a"]} />
       <fog attach="fog" args={["#0a0a0a", 20, 38]} />
       <ambientLight intensity={0.7} />
@@ -387,13 +406,12 @@ export default function OfficeScene({ agents, selected, onSelect, mobile, reduce
           id={a.id}
           live={byId[a.id]}
           selected={selected === a.id}
-          hovered={hovered === a.id}
           onSelect={(id) => onSelect(id)}
           onHover={setHovered}
           walkTo={walkers[a.id] ?? null}
           onWalkDone={doneFns[a.id]}
           reduced={reduced}
-          showLabel
+          anchorRef={anchorFns[a.id]}
         />
       ))}
       <OrbitControls
@@ -411,6 +429,24 @@ export default function OfficeScene({ agents, selected, onSelect, mobile, reduce
         target={DEFAULT_TARGET.toArray()}
       />
       <CameraRig focus={selected} controls={controls} />
+      <LabelProjector anchors={anchors} els={labelEls} />
     </Canvas>
+    <div aria-hidden className={`pointer-events-none absolute inset-0 isolate z-[1] overflow-hidden transition-opacity ${selected && mobile ? "opacity-0" : ""}`}>
+      {AGENTS_PUBLIC.map((a) => {
+        const live = byId[a.id];
+        const status = live?.status ?? "IDLE";
+        const hi = selected === a.id || hovered === a.id;
+        const tone = status === "ERROR" ? "bg-red-300" : status === "WORKING" ? "bg-white" : status === "THINKING" ? "bg-neutral-300" : "bg-neutral-600";
+        return (
+          <div key={a.id} ref={(el) => { labelEls.current[a.id] = el; }} className="absolute left-0 top-0 opacity-0 will-change-transform">
+            <div className={`whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide shadow-lg transition-colors ${hi ? "border-white/60 bg-white text-black" : "border-white/15 bg-black/75 text-white backdrop-blur"}`}>
+              <span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${hi ? "bg-black" : tone} ${status !== "IDLE" ? "pulse-dot" : ""}`} />
+              {a.name} — {labelFor(live, a.activity)}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+    </div>
   );
 }

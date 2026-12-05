@@ -1,4 +1,6 @@
 "use client";
+import { useEffect } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 
 import * as THREE from "three";
 import type { ThreeElements } from "@react-three/fiber";
@@ -41,3 +43,24 @@ export function Box({ size, color, emissive, ei, rough, metal, opacity, shadow =
 }
 
 export const damp = (cur: number, target: number, lambda: number, dt: number) => THREE.MathUtils.damp(cur, target, lambda, dt);
+
+/**
+ * Menjaga lebar pandang horizontal tetap sama di layar sempit (mobile/portrait):
+ * jika aspect < refAspect, FOV vertikal diperbesar agar karakter di tepi tidak terpotong.
+ */
+export function FitFov({ baseFov, refAspect = 1.6, maxFov = 78 }: { baseFov: number; refAspect?: number; maxFov?: number }) {
+  const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
+  const aspect = size.width / Math.max(1, size.height);
+  const rad = (baseFov * Math.PI) / 180;
+  const target = aspect >= refAspect ? baseFov : Math.min(maxFov, (2 * Math.atan(Math.tan(rad / 2) * (refAspect / aspect)) * 180) / Math.PI);
+  useEffect(() => { invalidate(); }, [target, invalidate]);
+  useFrame(({ camera }) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    if (Math.abs(cam.fov - target) > 0.01) {
+      cam.fov = target;
+      cam.updateProjectionMatrix();
+    }
+  });
+  return null;
+}
