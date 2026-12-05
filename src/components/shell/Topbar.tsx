@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Bell, Menu, Plus, Search, LogOut, Settings, Shield, MessagesSquare, FolderKanban, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { api, timeAgo } from "@/lib/client";
 import { useRealtime } from "./Realtime";
 
@@ -55,7 +56,7 @@ function GlobalSearch() {
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
         placeholder="Cari percakapan atau proyek…"
-        className="h-9 w-full rounded-lg border border-line bg-[#0e0e0e] pl-9 pr-14 text-sm outline-none placeholder:text-faint focus:border-neutral-500"
+        className="h-9 w-full rounded-lg border border-line bg-sunken pl-9 pr-14 text-sm outline-none placeholder:text-faint focus:border-neutral-500"
         aria-label="Pencarian"
       />
       <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[10px] text-faint">⌘K</kbd>
@@ -189,6 +190,7 @@ export function Topbar({ user, onMenu }: { user: U; onMenu: () => void }) {
       <GlobalSearch />
       <div className="ml-auto flex items-center gap-2">
         <SystemPill />
+        <ThemeToggle className="hidden sm:inline-flex" />
         <Notifications />
         <Link href="/workspace?new=1" className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium text-black transition hover:bg-neutral-200">
           <Plus className="h-4 w-4" /> <span className="hidden sm:inline">New Chat</span>

@@ -11,7 +11,7 @@ const PROTECTED = ["/dashboard", "/workers", "/workspace", "/projects", "/files"
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  // Belum ada DATABASE_URL / AUTH_SECRET → semua halaman aplikasi & auth diarahkan ke /setup
+  // Belum ada DATABASE_URL / AUTH_SECRET / ENCRYPTION_KEY → semua halaman aplikasi & auth diarahkan ke /setup
   if (missingRequiredEnv().length && AUTH_PAGES.concat(PROTECTED).some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     const url = req.nextUrl.clone();
     url.pathname = "/setup";

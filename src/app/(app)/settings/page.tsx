@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LogOut, User, KeyRound, ShieldCheck } from "lucide-react";
+import { LogOut, User, KeyRound, ShieldCheck, Palette } from "lucide-react";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { api, timeAgo } from "@/lib/client";
 import { Badge, Button, Card, CardHeader, Input, Label, Skeleton } from "@/components/ui";
 import { PageHeader } from "@/components/shell/AppShell";
@@ -33,8 +34,15 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl p-4 md:p-6">
-      <PageHeader title="Settings" desc="Kelola profil, kata sandi, dan sesi Anda." />
+      <PageHeader title="Settings" desc="Kelola profil, tampilan, kata sandi, dan sesi Anda." />
       <div className="space-y-5">
+        <Card>
+          <CardHeader title={<span className="flex items-center gap-2"><Palette className="h-4 w-4" /> Tampilan</span>} />
+          <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted">Pilih mode <b className="font-medium text-fg">Sistem</b> (mengikuti perangkat), <b className="font-medium text-fg">Gelap</b>, atau <b className="font-medium text-fg">Terang</b>.</p>
+            <ThemeToggle withLabels />
+          </div>
+        </Card>
         <Card>
           <CardHeader title={<span className="flex items-center gap-2"><User className="h-4 w-4" /> Profil</span>} />
           <div className="p-5">

@@ -22,15 +22,15 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ 
 });
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className = "", ...rest }, ref) {
-  return <input ref={ref} className={`h-10 w-full rounded-lg border border-line bg-[#0e0e0e] px-3 text-sm text-white placeholder:text-faint outline-none transition-colors focus:border-neutral-500 ${className}`} {...rest} />;
+  return <input ref={ref} className={`h-10 w-full rounded-lg border border-line bg-sunken px-3 text-sm text-white placeholder:text-faint outline-none transition-colors focus:border-neutral-500 ${className}`} {...rest} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className = "", ...rest }, ref) {
-  return <textarea ref={ref} className={`w-full rounded-lg border border-line bg-[#0e0e0e] px-3 py-2 text-sm text-white placeholder:text-faint outline-none transition-colors focus:border-neutral-500 ${className}`} {...rest} />;
+  return <textarea ref={ref} className={`w-full rounded-lg border border-line bg-sunken px-3 py-2 text-sm text-white placeholder:text-faint outline-none transition-colors focus:border-neutral-500 ${className}`} {...rest} />;
 });
 
 export function Select({ className = "", ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={`h-10 w-full rounded-lg border border-line bg-[#0e0e0e] px-3 text-sm text-white outline-none focus:border-neutral-500 ${className}`} {...rest} />;
+  return <select className={`h-10 w-full rounded-lg border border-line bg-sunken px-3 text-sm text-white outline-none focus:border-neutral-500 ${className}`} {...rest} />;
 }
 
 export function Label({ children, htmlFor, hint }: { children: React.ReactNode; htmlFor?: string; hint?: string }) {
@@ -44,7 +44,7 @@ export function Label({ children, htmlFor, hint }: { children: React.ReactNode; 
 
 export function Card({ className = "", children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`rounded-[14px] border border-line bg-card shadow-[0_1px_0_rgba(255,255,255,0.03)_inset,0_8px_24px_-12px_rgba(0,0,0,0.6)] ${className}`} {...rest}>
+    <div className={`rounded-[14px] border border-line bg-card shadow-[0_1px_0_var(--grid-line)_inset,0_8px_24px_-12px_rgba(0,0,0,0.35)] ${className}`} {...rest}>
       {children}
     </div>
   );

@@ -13,6 +13,7 @@ import { useInView, useMediaFlags } from "@/hooks/useMediaFlags";
 import { OfficeExperience } from "@/components/office3d/OfficeExperience";
 import { StatusDot } from "@/components/ui";
 import { Reveal, item, stagger } from "./Reveal";
+import { AgentWorkflows } from "./AgentWorkflows";
 
 const HeroLineup = dynamic(() => import("@/components/office3d/HeroLineup"), { ssr: false });
 
@@ -53,7 +54,7 @@ export function Landing({ heroTitle, heroSubtitle }: { heroTitle: string; heroSu
     <MotionConfig reducedMotion="user">
       {/* HERO */}
       <section id="home" ref={heroRef} className="relative overflow-hidden pt-28 md:pt-32">
-        <motion.div aria-hidden style={{ y: lightY }} className="pointer-events-none absolute left-1/2 top-[-10%] h-[620px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.10),transparent)]" />
+        <motion.div aria-hidden style={{ y: lightY }} className="pointer-events-none absolute left-1/2 top-[-10%] h-[620px] w-[900px] -translate-x-1/2 rounded-full glow-radial" />
         <div aria-hidden className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
         <motion.div style={{ y: textY, opacity: fade }} className="relative mx-auto max-w-4xl px-5 text-center">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-card/70 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-muted">
@@ -93,6 +94,9 @@ export function Landing({ heroTitle, heroSubtitle }: { heroTitle: string; heroSu
           <OfficeExperience agents={agents} />
         </Reveal>
       </section>
+
+      {/* CARA KERJA SETIAP AGENT */}
+      <AgentWorkflows statuses={statuses} />
 
       {/* AGENTS */}
       <section id="agents" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 md:px-8">

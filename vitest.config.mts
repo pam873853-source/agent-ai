@@ -11,6 +11,6 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
-    env: { AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef" },
+    env: { AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef", ENCRYPTION_KEY: "test-encryption-key-0123456789abcdef0123456789" },
   },
 });

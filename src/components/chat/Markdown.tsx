@@ -55,8 +55,8 @@ function CodeBlock({ children, className, path }: { children: React.ReactNode; c
     URL.revokeObjectURL(url);
   };
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-line bg-[#0c0c0c]">
-      <div className="flex items-center justify-between gap-2 border-b border-line bg-[#111] px-3 py-1.5">
+    <div className="my-3 overflow-hidden rounded-xl border border-line bg-sunken">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-sunken px-3 py-1.5">
         <span className="truncate font-mono text-[11px] text-muted">{path ?? lang}</span>
         <div className="flex shrink-0 items-center gap-1">
           <button onClick={copy} className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] text-muted hover:bg-white/5 hover:text-white" aria-label="Salin kode">

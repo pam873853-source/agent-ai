@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { agentConfigs, agents, type Agent, type AgentConfig } from "@/lib/schema";
 import { decryptSecret } from "@/lib/security/crypto";
-import { PROVIDERS, type ProviderId } from "@/config/agents";
+import { PROVIDERS, isClaudeLocked, type ProviderId } from "@/config/agents";
 
 export type LoadedAgent = { agent: Agent; config: AgentConfig };
 
@@ -27,7 +27,7 @@ export function resolveApiKey(config: Pick<AgentConfig, "apiKeyEncrypted" | "api
     try {
       return decryptSecret(config.apiKeyEncrypted);
     } catch {
-      /* AUTH_SECRET berubah — abaikan */
+      /* ENCRYPTION_KEY berubah — abaikan */
     }
   }
   if (useAgentKey && config.apiKeyEnv && process.env[config.apiKeyEnv]) return process.env[config.apiKeyEnv]!;
@@ -37,6 +37,11 @@ export function resolveApiKey(config: Pick<AgentConfig, "apiKeyEncrypted" | "api
 
 /** Daftar kandidat provider yang bisa dipakai (utama lalu fallback). */
 export function providerChain(config: AgentConfig) {
+  // BIMA: selalu Anthropic Claude dengan ANTHROPIC_API_KEY bersama (tanpa key khusus agent).
+  if (isClaudeLocked(config.agentId)) {
+    const model = config.provider === "anthropic" && config.model ? config.model : PROVIDERS.anthropic.defaultModel;
+    return [{ provider: "anthropic", model, apiKey: process.env[PROVIDERS.anthropic.env] || null, baseUrl: null as string | null, isFallback: false }];
+  }
   const chain: { provider: string; model: string; apiKey: string | null; baseUrl: string | null; isFallback: boolean }[] = [
     { provider: config.provider, model: config.model, apiKey: resolveApiKey(config, config.provider), baseUrl: config.baseUrl, isFallback: false },
   ];

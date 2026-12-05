@@ -15,6 +15,9 @@ describe("crypto", () => {
     enc[3] = enc[3].slice(0, -2) + (enc[3].endsWith("A") ? "BB" : "AA");
     expect(() => decryptSecret(enc.join("."))).toThrow();
   });
+  it("new ciphertext uses v2 (ENCRYPTION_KEY)", () => {
+    expect(encryptSecret("abc-123-456-789").startsWith("v2.")).toBe(true);
+  });
   it("sha256 / safeEqual", () => {
     expect(sha256("a")).toHaveLength(64);
     expect(safeEqual("abc", "abc")).toBe(true);

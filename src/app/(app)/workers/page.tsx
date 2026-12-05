@@ -58,7 +58,7 @@ export default function WorkersPage() {
                 {meta.skills.map((s) => <span key={s} className="rounded-md border border-line px-2 py-0.5 text-[11px] text-muted">{s}</span>)}
               </div>
               <div className="mt-auto space-y-3 pt-5">
-                <div className="flex items-center justify-between rounded-lg border border-line bg-[#0f0f0f] px-3 py-2 text-xs">
+                <div className="flex items-center justify-between rounded-lg border border-line bg-sunken px-3 py-2 text-xs">
                   {!loaded ? <Skeleton className="h-4 w-40" /> : a ? (
                     <>
                       <span className="truncate font-mono text-muted">{a.provider} · {a.model}</span>

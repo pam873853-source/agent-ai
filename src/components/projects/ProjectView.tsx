@@ -207,7 +207,7 @@ export function ProjectView({ id }: { id: string }) {
               </div>
             )}
           </div>
-          <div className="min-h-0 flex-1 overflow-auto bg-[#0b0b0b]">
+          <div className="min-h-0 flex-1 overflow-auto bg-code">
             {!sel && files && files.length > 0 && <Empty title="Pilih file dari tree" />}
             {sel && content === null && <div className="space-y-2 p-4">{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-4" />)}</div>}
             {sel && content !== null && mode === "view" && (

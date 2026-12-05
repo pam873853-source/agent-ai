@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const LINKS = [
   { href: "/#home", label: "Home" },
   { href: "/#agents", label: "Our Agents" },
+  { href: "/#cara-kerja", label: "Cara Kerja" },
   { href: "/#features", label: "Features" },
   { href: "/#how", label: "How It Works" },
 ];
@@ -33,6 +35,7 @@ export function Navbar({ loggedIn }: { loggedIn: boolean }) {
           ))}
         </ul>
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle className="mr-1" />
           {loggedIn ? (
             <Link href="/dashboard" className="focus-ring inline-flex h-9 items-center rounded-lg bg-white px-4 text-sm font-medium text-black hover:bg-neutral-200">Dashboard</Link>
           ) : (
@@ -51,7 +54,8 @@ export function Navbar({ loggedIn }: { loggedIn: boolean }) {
           {LINKS.map((l) => (
             <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-md py-3 text-sm text-neutral-300">{l.label}</a>
           ))}
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-2 flex items-center justify-between border-t border-line py-3"><span className="text-sm text-muted">Tampilan</span><ThemeToggle withLabels /></div>
+          <div className="mt-1 grid grid-cols-2 gap-2">
             {loggedIn ? (
               <Link href="/dashboard" className="col-span-2 flex h-11 items-center justify-center rounded-lg bg-white text-sm font-medium text-black">Dashboard</Link>
             ) : (

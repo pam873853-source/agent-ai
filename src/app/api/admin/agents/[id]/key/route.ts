@@ -6,6 +6,7 @@ import { AgentKeySchema } from "@/lib/validation";
 import { encryptSecret } from "@/lib/security/crypto";
 import { adminLog } from "@/lib/admin";
 import { loadAgent } from "@/agents/registry";
+import { isClaudeLocked } from "@/config/agents";
 
 /**
  * Simpan API key khusus agent. Key dienkripsi AES-256-GCM sebelum disimpan,
@@ -15,6 +16,7 @@ import { loadAgent } from "@/agents/registry";
 export const PUT = handler<{ id: string }>({ auth: "admin", rate: { limit: 20, windowSec: 600 } }, async ({ req, user, params, ip }) => {
   if (!(await loadAgent(params.id))) throw new HttpError(404, "Agent tidak ditemukan");
   const { apiKey } = AgentKeySchema.parse(await req.json());
+  if (apiKey && isClaudeLocked(params.id)) throw new HttpError(400, "BIMA tidak memakai API key khusus. Atur ANTHROPIC_API_KEY (Claude) di environment variable.");
   await db
     .update(agentConfigs)
     .set({ apiKeyEncrypted: apiKey ? encryptSecret(apiKey) : null, apiKeyLast4: apiKey ? apiKey.slice(-4) : null, connectionStatus: "UNKNOWN", updatedAt: new Date() })

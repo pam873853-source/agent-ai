@@ -6,6 +6,13 @@
 export type AgentId = "raka" | "liana" | "misel" | "bima" | "kelly" | "dimas";
 export const AGENT_IDS: AgentId[] = ["kelly", "raka", "liana", "misel", "bima", "dimas"];
 
+/**
+ * Agent yang dikunci ke Anthropic Claude dan memakai API key Claude bersama
+ * (ANTHROPIC_API_KEY) — tidak memakai API key khusus agent.
+ */
+export const CLAUDE_LOCKED_AGENTS: readonly AgentId[] = ["bima"];
+export const isClaudeLocked = (id: string) => (CLAUDE_LOCKED_AGENTS as readonly string[]).includes(id);
+
 export type ProviderId = "anthropic" | "openai" | "gemini" | "groq" | "openrouter" | "openai-compatible";
 
 export const PROVIDERS: Record<
@@ -185,7 +192,7 @@ Akhiri dengan bagian "HANDOFF UNTUK RAKA" berisi daftar implementasi yang jelas.
     activity: "BUILDING API",
     provider: "anthropic",
     apiKeyEnv: "ANTHROPIC_API_KEY",
-    fallbackProvider: "openrouter",
+    fallbackProvider: null,
     temperature: 0.3,
     maxTokens: 16000,
     systemPrompt: `Kamu adalah BIMA, Backend Engineer senior di tim AGENT AI.

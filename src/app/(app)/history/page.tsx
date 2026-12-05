@@ -94,14 +94,14 @@ export default function HistoryPage() {
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {[["Agent", detail.task.agentId.toUpperCase()], ["Status", detail.task.status], ["Provider", detail.task.provider ?? "-"], ["Model", detail.task.model ?? "-"], ["Percobaan", String(detail.task.attempts)], ["Durasi", dur(detail.task.startedAt, detail.task.completedAt)], ["Dibuat", timeAgo(detail.task.createdAt)], ["Oleh", detail.task.assignedBy ?? "user"]].map(([k, v]) => (
-                <div key={k} className="rounded-lg border border-line bg-[#0f0f0f] px-3 py-2"><p className="text-[10px] uppercase tracking-wider text-faint">{k}</p><p className="truncate font-mono text-xs">{v}</p></div>
+                <div key={k} className="rounded-lg border border-line bg-sunken px-3 py-2"><p className="text-[10px] uppercase tracking-wider text-faint">{k}</p><p className="truncate font-mono text-xs">{v}</p></div>
               ))}
             </div>
-            {detail.task.instruction && <div><p className="mb-1 text-xs text-muted">Instruksi</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-[#0b0b0b] p-3 text-xs">{detail.task.instruction}</pre></div>}
+            {detail.task.instruction && <div><p className="mb-1 text-xs text-muted">Instruksi</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-code p-3 text-xs">{detail.task.instruction}</pre></div>}
             {detail.task.error && <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-3 text-xs text-red-200">{detail.task.error}</div>}
             <div>
               <p className="mb-1 text-xs text-muted">Log proses</p>
-              <div className="max-h-64 overflow-auto rounded-lg border border-line bg-[#0b0b0b] p-3 font-mono text-[11px] leading-relaxed">
+              <div className="max-h-64 overflow-auto rounded-lg border border-line bg-code p-3 font-mono text-[11px] leading-relaxed">
                 {detail.logs.length === 0 && <p className="text-faint">Tidak ada log.</p>}
                 {detail.logs.map((l) => <p key={l.id} className={l.level === "error" ? "text-red-300" : l.level === "warn" ? "text-amber-200" : "text-neutral-300"}><span className="text-faint">{new Date(l.createdAt).toLocaleTimeString("id-ID")}</span> {l.agentId ? `[${l.agentId.toUpperCase()}] ` : ""}{l.message}</p>)}
               </div>

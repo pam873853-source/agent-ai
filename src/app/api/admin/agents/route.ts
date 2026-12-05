@@ -1,6 +1,6 @@
 import { handler, json } from "@/lib/api";
 import { loadAllAgents, providerChain, resolveApiKey } from "@/agents/registry";
-import { PROVIDERS, type ProviderId } from "@/config/agents";
+import { PROVIDERS, isClaudeLocked, type ProviderId } from "@/config/agents";
 
 /** Konfigurasi agent untuk admin. API key TIDAK pernah dikirim — hanya status & 4 digit terakhir. */
 export const GET = handler({ auth: "admin" }, async () => {
@@ -16,8 +16,9 @@ export const GET = handler({ auth: "admin" }, async () => {
         agent,
         config: {
           ...safe,
-          hasAgentKey: !!apiKeyEncrypted,
-          primaryKeySource: apiKeyEncrypted ? "database (terenkripsi)" : config.apiKeyEnv && process.env[config.apiKeyEnv] ? `env ${config.apiKeyEnv}` : process.env[PROVIDERS[config.provider as ProviderId]?.env] ? `env ${PROVIDERS[config.provider as ProviderId].env}` : null,
+          hasAgentKey: !isClaudeLocked(config.agentId) && !!apiKeyEncrypted,
+          claudeLocked: isClaudeLocked(config.agentId),
+          primaryKeySource: isClaudeLocked(config.agentId) ? (process.env.ANTHROPIC_API_KEY ? "env ANTHROPIC_API_KEY (Claude)" : null) : apiKeyEncrypted ? "database (terenkripsi)" : config.apiKeyEnv && process.env[config.apiKeyEnv] ? `env ${config.apiKeyEnv}` : process.env[PROVIDERS[config.provider as ProviderId]?.env] ? `env ${PROVIDERS[config.provider as ProviderId].env}` : null,
           fallbackConfigured: !!(config.fallbackProvider && resolveApiKey(config, config.fallbackProvider, false)),
           configured: chain.some((c) => !!c.apiKey),
         },

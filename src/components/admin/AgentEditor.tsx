@@ -29,6 +29,7 @@ export function AgentEditor({ data, providers, onChange, defaultOpen }: { data: 
   const [results, setResults] = useState<TestResult[] | null>(null);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const notConfigured = !config.configured;
+  const locked = !!config.claudeLocked;
 
   async function save() {
     setSaving(true);
@@ -83,20 +84,29 @@ export function AgentEditor({ data, providers, onChange, defaultOpen }: { data: 
             <div className="md:col-span-3"><Label>Deskripsi</Label><Textarea rows={2} value={f.description} onChange={(e) => set("description", e.target.value)} /></div>
           </div>
           <div className="grid gap-4 md:grid-cols-4">
-            <div><Label>Provider</Label><Select value={f.provider} onChange={(e) => { set("provider", e.target.value); set("model", providers[e.target.value]?.defaultModel ?? ""); }}>{Object.entries(providers).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}</Select></div>
+            <div><Label hint={locked ? "Dikunci: Claude" : undefined}>Provider</Label><Select disabled={locked} value={f.provider} onChange={(e) => { set("provider", e.target.value); set("model", providers[e.target.value]?.defaultModel ?? ""); }}>{Object.entries(providers).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}</Select></div>
             <div><Label hint="Bisa diketik bebas">Model</Label><Input list={`m-${agent.id}`} value={f.model} onChange={(e) => set("model", e.target.value)} /><datalist id={`m-${agent.id}`}>{models.map((m) => <option key={m} value={m} />)}</datalist></div>
             <div><Label hint="0–2">Temperature</Label><Input type="number" step="0.1" min={0} max={2} value={f.temperature} onChange={(e) => set("temperature", Number(e.target.value))} /></div>
             <div><Label>Max tokens</Label><Input type="number" min={256} max={128000} value={f.maxTokens} onChange={(e) => set("maxTokens", Number(e.target.value))} /></div>
             <div><Label hint="ms">Timeout</Label><Input type="number" min={5000} step={1000} value={f.timeoutMs} onChange={(e) => set("timeoutMs", Number(e.target.value))} /></div>
-            <div><Label>Fallback provider</Label><Select value={f.fallbackProvider} onChange={(e) => { set("fallbackProvider", e.target.value); set("fallbackModel", providers[e.target.value]?.defaultModel ?? ""); }}><option value="">— Tidak ada —</option>{Object.entries(providers).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}</Select></div>
+            <div><Label>Fallback provider</Label><Select disabled={locked} value={f.fallbackProvider} onChange={(e) => { set("fallbackProvider", e.target.value); set("fallbackModel", providers[e.target.value]?.defaultModel ?? ""); }}><option value="">— Tidak ada —</option>{Object.entries(providers).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}</Select></div>
             <div><Label>Fallback model</Label><Input list={`fm-${agent.id}`} value={f.fallbackModel} disabled={!f.fallbackProvider} onChange={(e) => set("fallbackModel", e.target.value)} /><datalist id={`fm-${agent.id}`}>{fbModels.map((m) => <option key={m} value={m} />)}</datalist></div>
             <div className="flex items-end"><label className="flex h-10 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={f.enabled} onChange={(e) => set("enabled", e.target.checked)} className="h-4 w-4 accent-white" /> Agent aktif</label></div>
-            <div className="md:col-span-2"><Label hint="Opsional, mis. OPENROUTER_API_KEY_RAKA">Nama env var API key</Label><Input value={f.apiKeyEnv} onChange={(e) => set("apiKeyEnv", e.target.value.toUpperCase())} placeholder={providers[f.provider]?.env} /></div>
-            <div className="md:col-span-2"><Label hint="Opsional, https">Base URL kustom</Label><Input value={f.baseUrl} onChange={(e) => set("baseUrl", e.target.value)} placeholder="https://…" /></div>
+            {!locked && <><div className="md:col-span-2"><Label hint="Opsional, mis. OPENROUTER_API_KEY_RAKA">Nama env var API key</Label><Input value={f.apiKeyEnv} onChange={(e) => set("apiKeyEnv", e.target.value.toUpperCase())} placeholder={providers[f.provider]?.env} /></div>
+            <div className="md:col-span-2"><Label hint="Opsional, https">Base URL kustom</Label><Input value={f.baseUrl} onChange={(e) => set("baseUrl", e.target.value)} placeholder="https://…" /></div></>}
           </div>
           <div><Label>System prompt</Label><Textarea rows={8} value={f.systemPrompt} onChange={(e) => set("systemPrompt", e.target.value)} className="font-mono text-xs" /></div>
 
-          <div className="rounded-xl border border-line bg-[#0f0f0f] p-4">
+          {locked ? (
+            <div className="rounded-xl border border-line bg-sidebar p-4">
+              <p className="mb-2 flex items-center gap-2 text-sm font-medium"><KeyRound className="h-4 w-4" /> API key Claude (bersama)</p>
+              <p className="text-xs leading-relaxed text-muted">
+                {agent.name} tidak memakai API key sendiri. Agent ini selalu memakai Anthropic Claude dengan environment variable <span className="font-mono text-fg">ANTHROPIC_API_KEY</span> —
+                status: <span className={config.primaryKeySource ? "text-lime-200" : "text-amber-200"}>{config.primaryKeySource ? "TERSEDIA" : "NOT CONFIGURED"}</span>. Atur di Vercel → Environment Variables lalu redeploy.
+              </p>
+            </div>
+          ) : (
+          <div className="rounded-xl border border-line bg-sidebar p-4">
             <p className="mb-2 flex items-center gap-2 text-sm font-medium"><KeyRound className="h-4 w-4" /> API key khusus agent</p>
             <p className="mb-3 text-xs text-muted">
               Sumber key aktif: <span className="font-mono text-neutral-300">{config.primaryKeySource ?? "tidak ada"}</span>
@@ -109,6 +119,7 @@ export function AgentEditor({ data, providers, onChange, defaultOpen }: { data: 
               {config.hasAgentKey && <Button variant="danger" onClick={() => saveKey(true)} aria-label="Hapus key"><Trash2 className="h-4 w-4" /></Button>}
             </div>
           </div>
+          )}
 
           {(results || config.lastError) && (
             <div className="space-y-1.5 rounded-xl border border-line p-3 text-xs">

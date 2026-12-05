@@ -41,7 +41,7 @@ export function OfficeExperience({ agents, height = "h-[460px] sm:h-[560px] md:h
   const meta = selected ? AGENT_PUBLIC_BY_ID[selected] : null;
 
   return (
-    <div ref={ref} className={`relative w-full overflow-hidden rounded-2xl border border-line bg-[#0a0a0a] ${height}`}>
+    <div ref={ref} className={`relative w-full overflow-hidden rounded-2xl border border-line bg-sunken ${height}`}>
       {mounted && (
         <OfficeScene
           agents={agents.map((a) => ({ id: a.id, status: a.status, activity: a.activity, enabled: a.enabled }))}

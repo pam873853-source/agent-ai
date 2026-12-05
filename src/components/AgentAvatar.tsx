@@ -9,7 +9,7 @@ export function AgentAvatar({ id, size = 32, className = "" }: { id: string; siz
   }
   const { hair, skin, shirt, accessory } = a.look;
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" className={`shrink-0 rounded-lg border border-line bg-[#1a1a1a] ${className}`} shapeRendering="crispEdges" aria-label={a.name} role="img">
+    <svg width={size} height={size} viewBox="0 0 16 16" className={`shrink-0 rounded-lg border border-line bg-elevated ${className}`} shapeRendering="crispEdges" aria-label={a.name} role="img">
       <rect x="3" y="12" width="10" height="4" fill={shirt} />
       <rect x="4" y="3" width="8" height="8" fill={skin} />
       <rect x="4" y="2" width="8" height="2" fill={hair} />

@@ -3,14 +3,14 @@ import Link from "next/link";
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" stroke="white" strokeOpacity="0.9" strokeWidth="1.5" />
-      <rect x="8" y="8" width="4" height="4" fill="white" />
-      <rect x="14" y="8" width="4" height="4" fill="white" fillOpacity="0.55" />
-      <rect x="20" y="8" width="4" height="4" fill="white" />
-      <rect x="8" y="14" width="4" height="4" fill="white" fillOpacity="0.55" />
-      <rect x="14" y="14" width="4" height="4" fill="white" />
-      <rect x="20" y="14" width="4" height="4" fill="white" fillOpacity="0.55" />
-      <rect x="8" y="20" width="16" height="4" fill="white" fillOpacity="0.85" />
+      <rect x="1" y="1" width="30" height="30" rx="8" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.5" />
+      <rect x="8" y="8" width="4" height="4" fill="currentColor" />
+      <rect x="14" y="8" width="4" height="4" fill="currentColor" fillOpacity="0.55" />
+      <rect x="20" y="8" width="4" height="4" fill="currentColor" />
+      <rect x="8" y="14" width="4" height="4" fill="currentColor" fillOpacity="0.55" />
+      <rect x="14" y="14" width="4" height="4" fill="currentColor" />
+      <rect x="20" y="14" width="4" height="4" fill="currentColor" fillOpacity="0.55" />
+      <rect x="8" y="20" width="16" height="4" fill="currentColor" fillOpacity="0.85" />
     </svg>
   );
 }

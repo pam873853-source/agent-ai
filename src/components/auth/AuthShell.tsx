@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export function AuthShell({ title, subtitle, children, footer, badge }: { title: string; subtitle?: string; children: React.ReactNode; footer?: React.ReactNode; badge?: string }) {
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-16">
       <div aria-hidden className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.08),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 rounded-full glow-radial opacity-80" />
+      <ThemeToggle className="absolute right-4 top-4 z-10" />
       <div className="relative w-full max-w-[400px]">
         <Link href="/" className="mx-auto mb-8 flex w-fit items-center gap-2.5" aria-label="Kembali ke beranda">
           <LogoMark size={32} />

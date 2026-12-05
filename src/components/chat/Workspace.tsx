@@ -334,7 +334,7 @@ export function Workspace() {
           <button onClick={newChat} className="focus-ring flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-line bg-card text-sm hover:border-line-strong"><Plus className="h-4 w-4" /> Percakapan baru</button>
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" />
-            <input value={convQ} onChange={(e) => setConvQ(e.target.value)} placeholder="Cari riwayat…" className="h-9 w-full rounded-lg border border-line bg-[#0e0e0e] pl-8 pr-2 text-xs outline-none focus:border-neutral-500" aria-label="Cari percakapan" />
+            <input value={convQ} onChange={(e) => setConvQ(e.target.value)} placeholder="Cari riwayat…" className="h-9 w-full rounded-lg border border-line bg-sunken pl-8 pr-2 text-xs outline-none focus:border-neutral-500" aria-label="Cari percakapan" />
           </div>
         </div>
         <ul className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
@@ -445,7 +445,7 @@ export function Workspace() {
                 <input ref={fileRef} type="file" multiple hidden onChange={(e) => onFiles(e.target.files)} accept=".zip,image/png,image/jpeg,image/webp,image/gif,.js,.jsx,.ts,.tsx,.py,.php,.html,.htm,.css,.scss,.json,.md,.txt,.log,.sql,.yml,.yaml,.env.example,.vue,.svelte,.java,.go,.rb,.rs,.c,.cpp,.cs,.kt,.sh" />
                 <button onClick={() => fileRef.current?.click()} className="focus-ring grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-white" aria-label="Lampirkan file" title="Lampirkan ZIP, gambar, kode, atau log"><Paperclip className="h-4 w-4" /></button>
                 <div className="relative min-w-0">
-                  <select value={mode} onChange={(e) => setMode(e.target.value)} className="h-9 max-w-[200px] appearance-none truncate rounded-lg border border-line bg-[#0e0e0e] pl-3 pr-7 text-xs outline-none sm:max-w-[260px]" aria-label="Pilih agent">
+                  <select value={mode} onChange={(e) => setMode(e.target.value)} className="h-9 max-w-[200px] appearance-none truncate rounded-lg border border-line bg-sunken pl-3 pr-7 text-xs outline-none sm:max-w-[260px]" aria-label="Pilih agent">
                     {MODES.map((m) => (
                       <option key={m.id} value={m.id} disabled={disabledAgents.has(m.id)}>{m.label}{disabledAgents.has(m.id) ? " (nonaktif)" : ""}</option>
                     ))}

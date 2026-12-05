@@ -80,7 +80,7 @@ export default function SystemAdmin() {
           <Card>
             <CardHeader title={<span className="flex items-center gap-2"><Database className="h-4 w-4" /> Database & runtime</span>} />
             <div className="grid gap-3 p-5 text-xs sm:grid-cols-2 lg:grid-cols-4">
-              {[["Host", d.database.host], ["Latensi", `${d.database.latencyMs} ms`], ["Ukuran", d.database.size ?? "-"], ["Node", d.runtime.node], ["Env", d.runtime.env], ["Storage upload", d.runtime.storage], ["PostgreSQL", d.database.version?.split(" ").slice(0, 2).join(" ") ?? "-"]].map(([k, v]) => <div key={k} className="rounded-lg border border-line bg-[#0f0f0f] px-3 py-2"><p className="text-[10px] uppercase tracking-wider text-faint">{k}</p><p className="truncate font-mono">{v}</p></div>)}
+              {[["Host", d.database.host], ["Latensi", `${d.database.latencyMs} ms`], ["Ukuran", d.database.size ?? "-"], ["Node", d.runtime.node], ["Env", d.runtime.env], ["Storage upload", d.runtime.storage], ["PostgreSQL", d.database.version?.split(" ").slice(0, 2).join(" ") ?? "-"]].map(([k, v]) => <div key={k} className="rounded-lg border border-line bg-sunken px-3 py-2"><p className="text-[10px] uppercase tracking-wider text-faint">{k}</p><p className="truncate font-mono">{v}</p></div>)}
             </div>
             <div className="flex flex-wrap gap-1.5 px-5 pb-5">{d.database.tables.map((t) => <span key={t.table} className="rounded-md border border-line px-2 py-0.5 font-mono text-[11px] text-muted">{t.table} · {t.rows}</span>)}</div>
           </Card>

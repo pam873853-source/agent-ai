@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   const enc = new TextEncoder();
   if (!isSetupComplete()) {
     // Satu snapshot jujur lalu tutup; klien mencoba lagi setelah 60 dtk.
-    const body = `retry: 60000\nevent: snapshot\ndata: ${JSON.stringify({ system: { status: "SETUP", message: "Aplikasi belum dikonfigurasi (DATABASE_URL / AUTH_SECRET)." }, agents: [], user: null })}\n\n`;
+    const body = `retry: 60000\nevent: snapshot\ndata: ${JSON.stringify({ system: { status: "SETUP", message: "Aplikasi belum dikonfigurasi (DATABASE_URL / AUTH_SECRET / ENCRYPTION_KEY)." }, agents: [], user: null })}\n\n`;
     return new Response(body, { headers: { "content-type": "text/event-stream", "cache-control": "no-store" } });
   }
   const session = await getSession();

@@ -135,7 +135,7 @@ export const AGENTS_PUBLIC: AgentPublic[] = [
       "desk": "servers"
     },
     "provider": "anthropic",
-    "fallbackProvider": "openrouter"
+    "fallbackProvider": null
   },
   {
     "id": "dimas",

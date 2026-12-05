@@ -63,6 +63,7 @@ Isi minimal `.env`:
 ```
 DATABASE_URL=postgresql://...
 AUTH_SECRET=<openssl rand -base64 48>
+ENCRYPTION_KEY=<openssl rand -base64 48>   # beda dari AUTH_SECRET, jangan diganti setelah ada key tersimpan
 ADMIN_USERNAME=OLPI STORE
 ADMIN_INITIAL_PASSWORD=AYAKA12
 ADMIN_EMAIL=admin@agent-ai.local
@@ -81,12 +82,16 @@ Login admin di `/admin/login` dengan `OLPI STORE` / `AYAKA12`. Anda **wajib meng
 
 Ada dua cara, keduanya hanya diproses di server:
 
-1. **Environment variable**: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CUSTOM_AI_API_KEY`. Bisa juga nama env khusus per agent (mis. `BIMA_API_KEY`) di Admin → Manage Agents → "Nama env var API key".
-2. **Admin Panel** → Manage Agents → "API key khusus agent": key dienkripsi AES-256-GCM (kunci turunan dari `AUTH_SECRET`), hanya 4 digit terakhir yang ditampilkan.
+1. **Environment variable**: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CUSTOM_AI_API_KEY`. Bisa juga nama env khusus per agent (mis. `OPENROUTER_API_KEY_RAKA`) di Admin → Manage Agents → "Nama env var API key". **BIMA dikunci ke Anthropic Claude** dan selalu memakai `ANTHROPIC_API_KEY` bersama — tidak menerima API key khusus (ditolak di server).
+2. **Admin Panel** → Manage Agents → "API key khusus agent": key dienkripsi AES-256-GCM dengan kunci turunan dari `ENCRYPTION_KEY` (format `v2`; data lama `v1` dari `AUTH_SECRET` tetap bisa dibaca), hanya 4 digit terakhir yang ditampilkan.
 
 Lalu klik **Test Connection**. Agent tanpa key berstatus **NOT CONFIGURED**, dan tugasnya akan ditandai `FAILED` dengan alasan yang jelas. Sistem tidak pernah membuat jawaban palsu.
 
 Default provider: Kelly → OpenRouter, Raka & Bima → Anthropic, Liana → OpenAI, Misel & Dimas → Gemini, masing-masing dengan fallback. Semua bisa diubah di admin.
+
+## Tampilan: tiga mode
+
+Tombol di navbar, topbar, halaman login, dan **Settings → Tampilan**: **Sistem** (mengikuti perangkat), **Gelap**, **Terang**. Preferensi tampilan disimpan di perangkat dan diterapkan sebelum render (tanpa kedipan). Kantor 3D sengaja tetap berlatar gelap di kedua mode.
 
 ## Deploy ke Vercel
 
@@ -99,7 +104,7 @@ Repo ini bisa langsung di-deploy **sebelum** database dan API key disiapkan:
 - Halaman login, dashboard, dan admin otomatis diarahkan ke **`/setup`**, yang menampilkan checklist env (hanya status TERISI/BELUM — nilainya tidak pernah ditampilkan) serta status koneksi database.
 - Semua endpoint API yang butuh database menjawab `503 {"code":"SETUP_REQUIRED"}` — tidak ada data palsu.
 
-Setelah itu isi `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` di Vercel → Settings → Environment Variables, lalu **Redeploy**. Build berikutnya menjalankan migrasi + seed, dan `/setup` akan menampilkan "Aplikasi siap digunakan".
+Setelah itu isi `DATABASE_URL`, `AUTH_SECRET`, `ENCRYPTION_KEY`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` di Vercel → Settings → Environment Variables, lalu **Redeploy**. Build berikutnya menjalankan migrasi + seed, dan `/setup` akan menampilkan "Aplikasi siap digunakan".
 
 ### Langkah lengkap
 
