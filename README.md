@@ -90,6 +90,19 @@ Default provider: Kelly → OpenRouter, Raka & Bima → Anthropic, Liana → Ope
 
 ## Deploy ke Vercel
 
+### Deploy pertama tanpa env (mode setup)
+
+Repo ini bisa langsung di-deploy **sebelum** database dan API key disiapkan:
+
+- `npm run vercel-build` melewati migrasi & seed bila `DATABASE_URL` belum ada (build tetap sukses).
+- Landing page tampil normal dengan status `SETUP DIPERLUKAN`; semua agent berstatus `NOT CONFIGURED`.
+- Halaman login, dashboard, dan admin otomatis diarahkan ke **`/setup`**, yang menampilkan checklist env (hanya status TERISI/BELUM — nilainya tidak pernah ditampilkan) serta status koneksi database.
+- Semua endpoint API yang butuh database menjawab `503 {"code":"SETUP_REQUIRED"}` — tidak ada data palsu.
+
+Setelah itu isi `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_USERNAME`, `ADMIN_INITIAL_PASSWORD`, `APP_URL` di Vercel → Settings → Environment Variables, lalu **Redeploy**. Build berikutnya menjalankan migrasi + seed, dan `/setup` akan menampilkan "Aplikasi siap digunakan".
+
+### Langkah lengkap
+
 1. Push repo ke GitHub, lalu import di Vercel.
 2. Isi Environment Variables (sama seperti `.env`, dengan `APP_URL=https://domain-anda.vercel.app`). Biarkan `STORAGE_PATH` kosong agar upload disimpan di PostgreSQL.
 3. Build command: `npm run vercel-build` (migrasi + seed idempoten + `next build`).

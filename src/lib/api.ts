@@ -6,6 +6,7 @@ import type { User } from "./schema";
 import { getSystemStatus } from "./settings";
 import { isSameOrigin, clientIp } from "./security/request";
 import { rateLimit } from "./security/rate-limit";
+import { missingRequiredEnv } from "./setup";
 
 export class HttpError extends Error {
   constructor(public status: number, message: string, public code?: string) {
@@ -38,6 +39,8 @@ export function handler<P = Record<string, string>>(
   return async (req: Request, routeCtx: { params: Promise<P> }) => {
     const ip = clientIp(req);
     try {
+      const missing = missingRequiredEnv();
+      if (missing.length) return json({ error: `Aplikasi belum dikonfigurasi. Atur environment variable: ${missing.join(", ")}.`, code: "SETUP_REQUIRED", missing }, 503);
       if (!isSameOrigin(req)) throw new HttpError(403, "Permintaan lintas origin ditolak (CSRF).", "CSRF");
       let user: User | null = null;
       if (opts.auth !== "none") {

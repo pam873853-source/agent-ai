@@ -4,6 +4,7 @@ import { agentTasks, agents, notifications } from "@/lib/schema";
 import { getSession } from "@/lib/auth";
 import { getSetting } from "@/lib/settings";
 import { reapStaleTasks } from "@/agents/communication";
+import { isSetupComplete } from "@/lib/setup";
 
 export const maxDuration = 60;
 
@@ -15,6 +16,11 @@ export const maxDuration = 60;
  */
 export async function GET(req: Request) {
   const enc = new TextEncoder();
+  if (!isSetupComplete()) {
+    // Satu snapshot jujur lalu tutup; klien mencoba lagi setelah 60 dtk.
+    const body = `retry: 60000\nevent: snapshot\ndata: ${JSON.stringify({ system: { status: "SETUP", message: "Aplikasi belum dikonfigurasi (DATABASE_URL / AUTH_SECRET)." }, agents: [], user: null })}\n\n`;
+    return new Response(body, { headers: { "content-type": "text/event-stream", "cache-control": "no-store" } });
+  }
   const session = await getSession();
   const userId = session?.user.id ?? null;
   let last = "";

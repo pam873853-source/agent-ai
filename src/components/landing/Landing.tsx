@@ -57,7 +57,7 @@ export function Landing({ heroTitle, heroSubtitle }: { heroTitle: string; heroSu
         <div aria-hidden className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
         <motion.div style={{ y: textY, opacity: fade }} className="relative mx-auto max-w-4xl px-5 text-center">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-card/70 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-muted">
-            <StatusDot status={sys} /> SYSTEM {sys} · {working > 0 ? `${working} AGENT AKTIF` : "6 AGENT SIAP"}
+            <StatusDot status={sys} /> {sys === "SETUP" ? "SETUP DIPERLUKAN · 6 AGENT" : <>SYSTEM {sys} · {working > 0 ? `${working} AGENT AKTIF` : "6 AGENT SIAP"}</>}
           </motion.div>
           <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.08, ease: [0.22, 1, 0.36, 1] }} className="mt-6 text-balance text-[clamp(2.6rem,7vw,5.4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
             {heroTitle}
